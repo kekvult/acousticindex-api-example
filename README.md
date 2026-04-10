@@ -12,17 +12,18 @@ The Read API lets you search our library of acoustic materials and load the full
 
 1. Sign in at <https://acousticindex.com/api/access>.
 2. Fill out the short "Request beta access" form (use case, app name, expected request volume).
-3. Once your account is approved, create as many API keys as you like right on the same page. You see each key's full secret once, so copy it straight into your password manager or `.env` file.
+3. Once your account is approved, create an API key right on the same page. You can create more keys later if you want separate ones for dev, staging, or production, but they all share the same daily rate limit (see below). You see each key's full secret once, so copy it straight into your password manager or `.env` file.
 
-That's the entire onboarding. You don't need a new key per install, per machine, or per reboot; the same key works on every environment you paste it into, until you revoke it or it expires.
+That's the entire onboarding. You don't need a new key per install, per machine, or per reboot — the same key works on every environment you paste it into, until you revoke it or it expires.
 
 ## Examples
 
 | Language | Folder | What it shows |
 |---|---|---|
 | Node.js | [`node/`](./node) | Dependency-free Node script: search, load detail, conditional re-fetch with `If-None-Match`, rate-limit headers |
+| Python | [`python/`](./python) | Same flow in pure standard-library Python (no `pip install` needed) |
 
-More language bindings will land here over time (Python, Blender add-on, etc.). PRs welcome.
+More language bindings will land here over time (Blender add-on, etc.). PRs welcome.
 
 ## The shape of every API call
 
@@ -39,7 +40,7 @@ The `Bearer` in front is just the HTTP prefix for API keys in the `Authorization
 Every response carries:
 
 - `X-Request-Id` — unique UUID for this call. Include it in any bug report and we can find it in our logs in seconds.
-- `RateLimit-Limit` / `RateLimit-Remaining` / `RateLimit-Reset` — your current quota. Default is 60 requests per minute and 1,000 per day.
+- `RateLimit-Limit` / `RateLimit-Remaining` / `RateLimit-Reset` — your current quota. Default is 60 requests per minute and 1,000 per day, **shared across every API key on your account**. Creating more keys does not raise the cap — they all draw from the same daily pool.
 - `ETag` on detail responses — send it back as `If-None-Match` on the next call to get a `304 Not Modified` when nothing has changed.
 
 Error responses always follow the same shape:
